@@ -1,0 +1,41 @@
+# Change the number in VERSION and push: this tests, builds and publishes that version.
+name: Release
+on:
+  push:
+    branches: [main]
+    paths: [VERSION, .github/workflows/release.yml]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Test
+        run: |
+          python -m pip install -r requirements.txt
+          if ($LASTEXITCODE) { exit 1 }
+          python -m pytest -q -m "not desktop" --basetemp C:\cdc-tests
+      - name: Build
+        run: python -m PyInstaller --noconfirm --clean --onefile --windowed --name C-Drive-Cleaner --icon icon.ico --paths . cleaner\__main__.py
+      - name: Check that the .exe runs
+        run: |
+          $answer = "$env:RUNNER_TEMP\answer.json"
+          Start-Process dist\C-Drive-Cleaner.exe -ArgumentList '--admin-tasks', $answer, 'not-a-task' -Wait
+          if ((Get-Content $answer -Raw) -notmatch 'Unknown task') { throw 'The .exe did not answer.' }
+      - name: Publish
+        run: |
+          $version = "v$((Get-Content VERSION -Raw).Trim())"
+          if (git ls-remote --tags origin "refs/tags/$version") { "$version is already released."; exit 0 }
+          $hash = (Get-FileHash dist\C-Drive-Cleaner.exe).Hash.ToLower()
+          Add-Content RELEASE_NOTES.md "`n``C-Drive-Cleaner.exe`` SHA-256: ``$hash``"
+          gh release create $version dist\C-Drive-Cleaner.exe --target $env:GITHUB_SHA --title "C Drive Cleaner $version" --notes-file RELEASE_NOTES.md

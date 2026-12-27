@@ -2,9 +2,11 @@
 
 A Windows 11 app that finds unneeded data on the C drive and cleans only what you tick.
 
-**Get it:** install Python 3.12, download this repository and run `powershell -ExecutionPolicy Bypass -File build.ps1`. It runs the tests and builds `dist\C Drive Cleaner.exe`.
+**Get it:** download `C-Drive-Cleaner.exe` from [Releases](https://github.com/HRahman1777/os-drive-cleaner-health-check/releases).
 
-**Run it:** open that `.exe`. For another PC, copy that one file. Nothing else needs installing.
+**Build it yourself:** install Python 3.12, download this repository and run `powershell -ExecutionPolicy Bypass -File build.ps1`. It runs the tests and builds `dist\C Drive Cleaner.exe`.
+
+**Run it:** open the `.exe`. For another PC, copy that one file. Nothing else needs installing.
 If Windows shows "Windows protected your PC", choose **More info**, then **Run anyway**. The app is not signed.
 
 | Page | What it does |
@@ -23,6 +25,8 @@ If Windows shows "Windows protected your PC", choose **More info**, then **Run a
 - The log is `%LOCALAPPDATA%\C Drive Cleaner\history.jsonl`.
 
 - The steps that need administrator rights call Windows' own tools. The automated tests don't run those tools for real.
+
+**New release:** change the number in `VERSION`, update `RELEASE_NOTES.md` and push to `main`. GitHub builds and publishes it.
 
 ## Developed by
 

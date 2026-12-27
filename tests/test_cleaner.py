@@ -180,6 +180,7 @@ def _bin_entries(original):
     return out
 
 
+@pytest.mark.desktop
 def test_leftover_goes_to_recycle_bin(loc):
     folder = make(P(loc.roaming) / "CdcDummyLeftover" / "s.json", 55).parent
     result = cleaning.clean([item(folder, RECYCLE)], loc)[0]
@@ -252,6 +253,7 @@ def test_declined_admin_prompt_changes_nothing(loc, monkeypatch):
 
 # ---------------------------------------------------------- startup, closing
 
+@pytest.mark.desktop
 def test_startup_switch_on_dummy_entry():
     name = "CDC dummy test entry"
     approved = f"{startup.APPROVED}\\Run"
@@ -281,6 +283,7 @@ def _dummy(code):
     return processes.AppUse("dummy", "", "dummy", procs=procs)
 
 
+@pytest.mark.desktop
 def test_close_politely_then_force():
     window = _dummy("import tkinter as t; r=t.Tk(); r.update(); print('up',flush=True); r.mainloop()")
     assert processes.close_politely(window) == []
@@ -289,6 +292,7 @@ def test_close_politely_then_force():
     assert processes.force_close(hidden) == []
 
 
+@pytest.mark.desktop
 def test_windows_processes_are_protected():
     apps = {a.name.lower(): a for a in processes.list_apps() if a.protected}
     for name in ("explorer.exe", "lsass.exe", "csrss.exe"):
