@@ -184,7 +184,7 @@ def _bin_entries(original):
 
 @pytest.mark.desktop
 def test_leftover_goes_to_recycle_bin(loc):
-    folder = make(P(loc.roaming) / "CdcDummyLeftover" / "s.json", 55).parent
+    folder = make(P(loc.roaming) / "JhokjhokeDummyLeftover" / "s.json", 55).parent
     result = cleaning.clean([item(folder, RECYCLE)], loc)[0]
     records = _bin_entries(str(folder))
     try:
@@ -253,14 +253,30 @@ def test_declined_admin_prompt_changes_nothing(loc, monkeypatch):
     assert cleaning.clean([Item("g", "n", ADMIN, task="windows_temp")], loc)[0].status == "skipped"
 
 
+def test_history_moves_to_the_new_name(tmp_path):
+    old = make(tmp_path / core.OLD_NAME / "history.jsonl", 9).parent
+    new = core._data_folder(str(tmp_path))
+    assert new == str(tmp_path / "Jhokjhoke") and not old.exists()
+    assert (P(new) / "history.jsonl").read_bytes() == b"x" * 9
+    make(old / "history.jsonl", 3)  # an old copy of the app was opened again: never overwrite the newer history
+    assert core._data_folder(str(tmp_path)) == new and old.exists()
+    assert (P(new) / "history.jsonl").stat().st_size == 9
+
+
+def test_history_stays_while_the_old_app_uses_it(tmp_path):
+    log = make(tmp_path / core.OLD_NAME / "history.jsonl", 9)
+    with open(log):
+        assert core._data_folder(str(tmp_path)) == str(log.parent)
+
+
 # ---------------------------------------------------------- startup, closing
 
 @pytest.mark.desktop
 def test_startup_switch_on_dummy_entry():
-    name = "CDC dummy test entry"
+    name = "Jhokjhoke dummy test entry"
     approved = f"{startup.APPROVED}\\Run"
     with winreg.OpenKey(winreg.HKEY_CURRENT_USER, startup.CV + r"\Run", 0, winreg.KEY_SET_VALUE) as k:
-        winreg.SetValueEx(k, name, 0, winreg.REG_SZ, "cdc-does-not-exist.exe")
+        winreg.SetValueEx(k, name, 0, winreg.REG_SZ, "jhokjhoke-does-not-exist.exe")
     try:
         def find():
             return next(i for i in startup.list_items() if i.name == name)

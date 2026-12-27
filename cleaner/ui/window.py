@@ -10,7 +10,7 @@ from PySide6.QtWidgets import (QApplication, QHBoxLayout, QLabel, QListWidget, Q
 
 from .. import junk, leftovers, winapi
 from ..cleaning import app_command
-from ..core import APP_NAME, Locations, human
+from ..core import APP_NAME, BANGLA_NAME, Locations, human
 from . import mac
 from .clean_page import CleanPage
 from .health_page import HealthPage
@@ -88,6 +88,10 @@ class Window(mac.MacWindow):
             admin.setToolTip("Lets the app measure Windows folders and remove leftovers in ProgramData.")
             admin.clicked.connect(self.restart_as_admin)
             foot.addWidget(admin)
+        brand = QLabel(f"{APP_NAME}  {BANGLA_NAME}")
+        brand.setObjectName("brand")
+        brand.setAlignment(Qt.AlignCenter)
+        foot.addWidget(brand)
         credit = QLabel("Developed by Hasibur Rahman\nand Claude")
         credit.setObjectName("credit")
         credit.setAlignment(Qt.AlignCenter)

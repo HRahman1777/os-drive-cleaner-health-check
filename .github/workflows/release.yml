@@ -24,18 +24,18 @@ jobs:
         run: |
           python -m pip install -r requirements.txt
           if ($LASTEXITCODE) { exit 1 }
-          python -m pytest -q -m "not desktop" --basetemp C:\cdc-tests
+          python -m pytest -q -m "not desktop" --basetemp C:\jhokjhoke-tests
       - name: Build
-        run: python -m PyInstaller --noconfirm --clean --onefile --windowed --name C-Drive-Cleaner --icon icon.ico --paths . cleaner\__main__.py
+        run: python -m PyInstaller --noconfirm --clean --onefile --windowed --name Jhokjhoke --icon icon.ico --paths . cleaner\__main__.py
       - name: Check that the .exe runs
         run: |
           $answer = "$env:RUNNER_TEMP\answer.json"
-          Start-Process dist\C-Drive-Cleaner.exe -ArgumentList '--admin-tasks', $answer, 'not-a-task' -Wait
+          Start-Process dist\Jhokjhoke.exe -ArgumentList '--admin-tasks', $answer, 'not-a-task' -Wait
           if ((Get-Content $answer -Raw) -notmatch 'Unknown task') { throw 'The .exe did not answer.' }
       - name: Publish
         run: |
           $version = "v$((Get-Content VERSION -Raw).Trim())"
           if (git ls-remote --tags origin "refs/tags/$version") { "$version is already released."; exit 0 }
-          $hash = (Get-FileHash dist\C-Drive-Cleaner.exe).Hash.ToLower()
-          Add-Content RELEASE_NOTES.md "`n``C-Drive-Cleaner.exe`` SHA-256: ``$hash``"
-          gh release create $version dist\C-Drive-Cleaner.exe --target $env:GITHUB_SHA --title "C Drive Cleaner $version" --notes-file RELEASE_NOTES.md
+          $hash = (Get-FileHash dist\Jhokjhoke.exe).Hash.ToLower()
+          Add-Content RELEASE_NOTES.md "`n``Jhokjhoke.exe`` SHA-256: ``$hash``"
+          gh release create $version dist\Jhokjhoke.exe --target $env:GITHUB_SHA --title "Jhokjhoke $version" --notes-file RELEASE_NOTES.md

@@ -1,10 +1,12 @@
-# C Drive Cleaner
+# Jhokjhoke (ঝকঝকে)
 
-A Windows 11 app that finds unneeded data on the C drive and cleans only what you tick.
+*Jhokjhoke* is Bangla for "sparkling clean".
 
-**Get it:** download `C-Drive-Cleaner.exe` from [Releases](https://github.com/HRahman1777/os-drive-cleaner-health-check/releases).
+A Windows 11 app that finds unneeded data on the C drive, cleans only what you tick, and checks how healthy your PC is.
 
-**Build it yourself:** install Python 3.12, download this repository and run `powershell -ExecutionPolicy Bypass -File build.ps1`. It runs the tests and builds `dist\C Drive Cleaner.exe`.
+**Get it:** download `Jhokjhoke.exe` from [Releases](../../releases).
+
+**Build it yourself:** install Python 3.12, download this repository and run `powershell -ExecutionPolicy Bypass -File build.ps1`. It runs the tests and builds `dist\Jhokjhoke.exe`.
 
 **Run it:** open the `.exe`. For another PC, copy that one file. Nothing else needs installing.
 If Windows shows "Windows protected your PC", choose **More info**, then **Run anyway**. The app is not signed.
@@ -24,7 +26,7 @@ If Windows shows "Windows protected your PC", choose **More info**, then **Run a
 - Close your browsers before clearing their caches. The app skips a cache while its browser runs.
 - Cookies, passwords, history and personal folders are never touched.
 - The internet speed test runs only when you press its button. It contacts Cloudflare's public speed test and uses up to about 100 MB.
-- The log is `%LOCALAPPDATA%\C Drive Cleaner\history.jsonl`.
+- The log is `%LOCALAPPDATA%\Jhokjhoke\history.jsonl`. History from version 1.0.0, when the app was called C Drive Cleaner, moves there by itself.
 
 - The steps that need administrator rights call Windows' own tools. The automated tests don't run those tools for real.
 

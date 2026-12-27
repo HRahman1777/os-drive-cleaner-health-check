@@ -313,7 +313,7 @@ class Speed:
 
 
 def _open(path: str, data=None, length: int = 0):
-    headers = {"User-Agent": "C-Drive-Cleaner"}
+    headers = {"User-Agent": "Jhokjhoke"}
     if data is not None:
         headers |= {"Content-Type": "application/octet-stream", "Content-Length": str(length)}
     return urllib.request.urlopen(urllib.request.Request(HOST + path, data=data, headers=headers), timeout=10)

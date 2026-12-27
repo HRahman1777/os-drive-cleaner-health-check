@@ -29,6 +29,7 @@ QMainWindow, QDialog, #page, #body {{ background: {window}; }}
 #small {{ color: {muted}; font-size: 9pt; }}
 #name {{ font-weight: 600; }}
 QScrollArea, #scrolled {{ background: transparent; border: none; }}
+#brand {{ font-family: 'Segoe UI Variable Text', 'Segoe UI', 'Nirmala UI'; font-weight: 600; margin-top: 4px; }}
 #credit {{ color: {muted}; font-size: 8pt; }}
 #total {{ font-weight: 600; }}
 #side {{ background: {side}; border-right: 1px solid {line}; }}

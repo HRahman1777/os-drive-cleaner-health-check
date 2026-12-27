@@ -11,7 +11,9 @@ from datetime import datetime
 
 from . import winapi
 
-APP_NAME = "C Drive Cleaner"
+APP_NAME = "Jhokjhoke"
+BANGLA_NAME = "ঝকঝকে"
+OLD_NAME = "C Drive Cleaner"      # until version 1.0.0
 RECENT_SECONDS = 24 * 3600
 
 SAFE, CHECK, GUESS = "Safe to clear", "Check first", "Guess"
@@ -103,7 +105,7 @@ Application Data|History|Temporary Internet Files|Desktop|Documents|Templates|St
 SoftwareDistribution|ssh|USOPrivate|USOShared|Whesvc|WindowsHolographicDevices|Windows App Certification Kit|
 regid.1991-06.com.microsoft|Identities|Network|NVIDIA|NVIDIA Corporation|Intel|AMD|Realtek|Dell|HP|Lenovo|ASUS|
 ServiceHub|SourceServer|Visual Studio Setup|DataRecommendation|DataRecommendations|cache|webviewdata|Downloaded Installations|
-Credentials|Protect|Crypto|Vault|Python|C Drive Cleaner
+Credentials|Protect|Crypto|Vault|Python|Jhokjhoke|C Drive Cleaner
 """.replace("\n", "").split("|") if n}
 
 
@@ -214,9 +216,20 @@ def measure(path: str, stop=lambda: False) -> Measure:
 # ------------------------------------------------------------------------ Log
 
 def data_dir() -> str:
-    path = os.environ.get("CDC_DATA_DIR") or os.path.join(winapi.known_folder("local"), APP_NAME)
+    path = os.environ.get("JHOKJHOKE_DATA_DIR") or _data_folder(winapi.known_folder("local"))
     os.makedirs(path, exist_ok=True)
     return path
+
+
+def _data_folder(local: str) -> str:
+    """The app's folder. The first start after the rename takes the old folder over, with its history."""
+    new, old = os.path.join(local, APP_NAME), os.path.join(local, OLD_NAME)
+    if os.path.isdir(old) and not os.path.exists(new):
+        try:
+            os.rename(old, new)
+        except OSError:
+            return old  # still in use by the old version, so try again next time
+    return new
 
 
 def log_path() -> str:

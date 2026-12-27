@@ -89,7 +89,7 @@ def _set_aside(path: str) -> str:
     """Rename a folder. Windows refuses while any file in it is open, so this shows it is free."""
     if _program_running_in(path):
         raise InUse("A program inside it is running.")
-    aside = os.path.join(os.path.dirname(path), f"~cdc-{uuid.uuid4().hex[:8]}")
+    aside = os.path.join(os.path.dirname(path), f"~jhokjhoke-{uuid.uuid4().hex[:8]}")
     try:
         os.rename(path, aside)
     except OSError as e:
