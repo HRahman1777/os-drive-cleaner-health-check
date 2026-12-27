@@ -5,12 +5,14 @@ import pathlib
 import subprocess
 import sys
 import time
+import urllib.error
 import winreg
+from datetime import datetime
 
 import psutil
 import pytest
 
-from cleaner import cleaning, core, junk, largefiles, leftovers, processes, startup, winapi
+from cleaner import cleaning, core, health, junk, largefiles, leftovers, processes, startup, winapi
 from cleaner.core import ADMIN, CHECK, DELETE, RECYCLE, SAFE, Blocked, Item, check_allowed
 from conftest import make
 
@@ -299,3 +301,79 @@ def test_windows_processes_are_protected():
         assert name in apps
     with pytest.raises(PermissionError):
         processes.force_close(apps["explorer.exe"])
+
+
+# -------------------------------------------------------------------- health
+
+def healthy(**changes):
+    facts = dict(cpu_load=10, memory_total=8 << 30, memory_percent=40, drive_total=100, drive_free=50, disks=[{"name": "SSD", "health": "Healthy"}],
+                 uptime_days=1, last_update=datetime.now(), antivirus=[{"name": "AV", "on": True, "current": True}], crashes=0, device_errors=[])
+    return health.Facts(**(facts | changes))
+
+
+def test_healthy_pc():
+    checks = health.evaluate(healthy())
+    assert {c.status for c in checks} == {health.GOOD} and not any(c.advice for c in checks)
+    assert health.summary(checks) == (health.GOOD, "Your PC looks healthy.")
+
+
+@pytest.mark.parametrize("change,name,status", [
+    ({"memory_percent": 90}, "Memory", health.ATTENTION), ({"drive_free": 3}, "Space on C:", health.PROBLEM),
+    ({"disks": [{"name": "SSD", "health": "Warning"}]}, "Drive condition", health.PROBLEM),
+    ({"antivirus": []}, "Antivirus", health.PROBLEM), ({"crashes": 1}, "Blue screens", health.ATTENTION),
+    ({"restart_pending": True}, "Windows updates", health.ATTENTION), ({"device_errors": ["Webcam"]}, "Devices and drivers", health.ATTENTION),
+    ({"battery_percent": 80, "battery_health": 30}, "Battery condition", health.PROBLEM),
+    ({"disks": None}, "Drive condition", health.UNKNOWN), ({"crashes": None}, "Blue screens", health.UNKNOWN),
+])
+def test_health_findings_come_first(change, name, status):
+    checks = health.evaluate(healthy(**change))
+    assert (checks[0].name, checks[0].status) == (name, status)
+    assert [c.status for c in checks[1:]] == [health.GOOD] * (len(checks) - 1)
+
+
+def test_nothing_read_is_not_called_healthy():
+    checks = {c.name: c.status for c in health.evaluate(health.Facts())}
+    for name in ("Memory", "Drive condition", "Antivirus", "Windows updates", "Blue screens", "Devices and drivers"):
+        assert checks[name] == health.UNKNOWN
+
+
+def test_antivirus_and_battery_parsing():
+    assert health.antivirus_state("a", 0x61000) == {"name": "a", "on": True, "current": True}
+    assert health.antivirus_state("a", 0x60010) == {"name": "a", "on": False, "current": False}
+    xml = """<R xmlns="x"><Batteries><Battery><DesignCapacity>50000</DesignCapacity><FullChargeCapacity>40000</FullChargeCapacity>
+             <CycleCount>12</CycleCount></Battery></Batteries></R>"""
+    assert health.parse_battery(xml) == (80.0, 12)
+    assert health.parse_battery("<R/>") == (None, 0)
+
+
+def test_live_numbers():
+    sampler = health.Sampler()
+    time.sleep(0.3)
+    live = sampler.sample()
+    assert len(live.cores) == psutil.cpu_count() and 0 <= live.free_cores <= len(live.cores) and live.ghz > 0
+
+
+def test_speed_test_stops_at_its_data_limit(monkeypatch):
+    monkeypatch.setattr(health, "_response_time", lambda: 5)
+    monkeypatch.setattr(health, "_download", lambda m: m.add(5_000_000))
+    monkeypatch.setattr(health, "_upload", lambda m: m.add(1_000_000))
+    speed = health.speed_test()
+    assert speed.used <= health.MAX_DOWN + health.MAX_UP + health.STREAMS * 6_000_000 and speed.down_mbps > 0
+
+
+def test_speed_test_explains_too_many_tests(monkeypatch):
+    def refused(*a):
+        raise urllib.error.HTTPError("u", 429, "Too Many Requests", None, None)
+    monkeypatch.setattr(health, "_response_time", lambda: 5)
+    monkeypatch.setattr(health, "_open", refused)
+    with pytest.raises(OSError, match="few minutes"):
+        health.speed_test()
+
+
+def test_speed_test_explains_no_internet(monkeypatch):
+    def offline(*a):
+        raise OSError("no route")
+    monkeypatch.setattr(health, "_response_time", lambda: None)
+    monkeypatch.setattr(health, "_open", offline)
+    with pytest.raises(OSError, match="internet connection"):
+        health.speed_test()

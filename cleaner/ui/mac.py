@@ -12,17 +12,23 @@ from PySide6.QtWidgets import (QAbstractButton, QApplication, QDialog, QHBoxLayo
 LIGHT = dict(window="#ffffff", side="#eceaed", text="#1d1d1f", muted="#6e6e73", line="#dcdce0", row="#f5f5f7", field="#ffffff",
              button="#ffffff", button_line="#cfcfd4", hover="#f2f2f5", pressed="#e4e4e8", accent="#0068da", accent_down="#0055b3",
              danger="#d70015", danger_down="#b00012", nav="#d9d7dc", disabled="#a6a6ab", thumb="#c1c1c6", track="#dcdce0",
-             segment="#e6e6ea", segment_on="#ffffff")
+             segment="#e6e6ea", segment_on="#ffffff", card="#f5f5f7", good="#248a3d", warn="#c25e00", bad="#d70015")
 DARK = dict(window="#1e1e20", side="#2a2a2d", text="#f5f5f7", muted="#a1a1a6", line="#3a3a3d", row="#262629", field="#1e1e20",
             button="#3a3a3d", button_line="#4a4a4e", hover="#454549", pressed="#515156", accent="#0a6fe0", accent_down="#0a5cba",
             danger="#d92d2a", danger_down="#b52522", nav="#424246", disabled="#6e6e73", thumb="#5a5a5f", track="#3a3a3d",
-            segment="#2c2c2f", segment_on="#5a5a5f")
+            segment="#2c2c2f", segment_on="#5a5a5f", card="#29292c", good="#30d158", warn="#ff9f0a", bad="#ff6961")
 
 STYLE = """
 * {{ font-family: 'Segoe UI Variable Text', 'Segoe UI'; font-size: 10pt; color: {text}; }}
 QMainWindow, QDialog, #page, #body {{ background: {window}; }}
 #title {{ font-family: 'Segoe UI Variable Display', 'Segoe UI'; font-size: 19pt; font-weight: 700; }}
 #muted {{ color: {muted}; }}
+#card {{ background: {card}; border: 1px solid {line}; border-radius: 12px; }}
+#cardtitle {{ color: {muted}; font-weight: 600; font-size: 9pt; }}
+#big {{ font-family: 'Segoe UI Variable Display', 'Segoe UI'; font-size: 18pt; font-weight: 600; }}
+#small {{ color: {muted}; font-size: 9pt; }}
+#name {{ font-weight: 600; }}
+QScrollArea, #scrolled {{ background: transparent; border: none; }}
 #credit {{ color: {muted}; font-size: 8pt; }}
 #total {{ font-weight: 600; }}
 #side {{ background: {side}; border-right: 1px solid {line}; }}
@@ -280,6 +286,6 @@ class MacWindow(QMainWindow):
                 light.update()
 
 
-NAV_ICONS = {"Clean up": ("\uE74D", "#0a7aff"), "App leftovers": ("\uE7B8", "#f08c00"), "Memory": ("\uE950", "#2da44e"),
+NAV_ICONS = {"PC health": ("\uE95E", "#e0457b"), "Clean up": ("\uE74D", "#0a7aff"), "App leftovers": ("\uE7B8", "#f08c00"), "Memory": ("\uE950", "#2da44e"),
              "Startup apps": ("\uE7E8", "#e5484d"), "Large files": ("\uE8B7", "#8e5bd8"), "History": ("\uE81C", "#77777c")}
 NAV_ICON_SIZE = QSize(24, 24)

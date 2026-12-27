@@ -13,6 +13,7 @@ from ..cleaning import app_command
 from ..core import APP_NAME, Locations, human
 from . import mac
 from .clean_page import CleanPage
+from .health_page import HealthPage
 from .other_pages import HistoryPage, LargePage, MemoryPage, StartupPage
 
 
@@ -45,7 +46,8 @@ class Window(mac.MacWindow):
                                    junk.GROUPS, junk.scan, self.loc, True)
         self.left_page = CleanPage("App leftovers", "Data folders that match no installed or running app. These are guesses from the folder name, "
                                    "so check each one. They move to the Recycle Bin.", leftovers.GROUPS, leftovers.scan, self.loc, False)
-        self.pages = [("Clean up", self.junk_page), ("App leftovers", self.left_page), ("Memory", MemoryPage()),
+        self.pages = [("Clean up", self.junk_page), ("App leftovers", self.left_page), ("PC health", HealthPage()),
+                      ("Memory", MemoryPage()),
                       ("Startup apps", StartupPage()), ("Large files", LargePage(self.loc.drive)), ("History", HistoryPage())]
         self.nav = QListWidget()
         self.nav.setObjectName("nav")
